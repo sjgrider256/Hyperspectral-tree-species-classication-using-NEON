@@ -16,13 +16,13 @@
 
 ## 1. Problem Statement & Motivation
 
-Human societies depend directly on healthy forest ecosystems for clean water filtration, timber and non-timber forest products, carbon sequestration, biodiversity preservation, and regional climate regulation. At the same time, temperate forest ecosystems across North America are undergoing rapid structural and compositional shifts driven by anthropogenic land-use change, climate warming, altered precipitation regimes, invasive plant encroachment, native and exotic forest pests, and silvicultural management. Detecting, quantifying, and forecasting these ecological transitions requires monitoring systems capable of measuring forest canopy composition accurately, repeatably, and across broad spatial extents.
+Human societies depend directly on healthy forest ecosystems for clean water filtration, carbon sequestration, biodiversity preservation, and regional climate regulation. At the same time, temperate forest ecosystems across North America are undergoing rapid structural and compositional shifts driven by land-use change, climate warming, changing precipitation regimes, and invasive species. Detecting, quantifying, and forecasting these ecological transitions requires monitoring systems capable of measuring forest canopy composition accurately, repeatably, and across broad extents.
 
-Historically, forest ecology and resource management have relied upon ground-based field inventories, in which trained botanists and foresters establish permanent sample plots, measure stem diameters and heights, and identify individual trees taxonomically. While ground inventories provide gold-standard taxonomic and biometric precision, they are extraordinarily expensive, physically demanding, and time-consuming to execute. Consequently, field plots typically sample less than a fraction of a percent of any managed landscape or conservation reserve, leaving vast spatial gaps between surveyed stands where species composition, invasive spread, or canopy mortality must be interpolated coarsely.
+Historically, forest ecology and resource management have relied upon ground-based field inventories, in which trained botanists and foresters establish permanent sample plots, measure stem diameters and heights, and identify individual trees taxonomically. While ground inventories provide taxonomic and biometric precision, they are extraordinarily expensive, physically demanding, and time-consuming to execute. Consequently, field plots typically sample less than a fraction of a percent of any managed landscape or conservation reserve, leaving vast spatial gaps between surveyed stands where species composition, invasive spread, or canopy mortality must be interpolated coarsely.
 
-Advances in airborne remote sensing, particularly imaging spectroscopy (hyperspectral imagery) and Light Detection and Ranging (LiDAR), offer a compelling pathway to bridge the scale gap between localized field plots and landscape-wide ecological mapping. Imaging spectrometers measure narrow, contiguous bands of solar radiation reflected from leaf surfaces across the visible, near-infrared (NIR), and short-wave infrared (SWIR) regions, capturing subtle differences in foliar pigments (chlorophylls, carotenoids, anthocyanins), leaf cellular structure, canopy water content, and dry-matter biochemistry (lignin and cellulose). Simultaneously, airborne LiDAR pulses penetrate canopy gaps to reconstruct three-dimensional vertical forest structure, distinguishing tall emergent overstory trees from mid-canopy sub-dominants and low-stature understory shrubs.
+Advances in airborne remote sensing, particularly imaging spectroscopy (hyperspectral imagery) and Light Detection and Ranging (LiDAR), offer a pathway to bridge the scale gap between localized field plots and landscape-wide ecological mapping. Imaging spectrometers measure narrow, contiguous bands of solar radiation reflected from leaf surfaces across the visible, near-infrared, and short-wave infrared  regions, capturing subtle differences in foliar pigments, leaf cellular structure, and canopy water content. Simultaneously, airborne LiDAR pulses penetrate canopy gaps to reconstruct three-dimensional vertical forest structure, distinguishing tall emergent overstory trees from mid-canopy sub-dominants and low-stature understory shrubs.
 
-In this study, we investigate whether supervised machine-learning models trained on co-registered field and airborne observations from the **National Ecological Observatory Network (NEON)** can accurately classify forest canopy tree genera across multiple ecologically distinct sites in the Appalachian region: **Oak Ridge National Laboratory (ORNL)** in Tennessee, **Great Smoky Mountains National Park (GRSM)** straddling Tennessee and North Carolina, and **Mountain Lake Biological Station (MLBS)** in Virginia. Specifically, we formulate a multimodal classification framework that fuses $\ell_2$-normalized hyperspectral Principal Components with standardized LiDAR Canopy Height Model (CHM) elevations, and we rigorously evaluate three distinct model families;**Random Forest**, **Radial Basis Function Support Vector Machine (RBF SVM)**, and a **Multi-Layer Perceptron (MLP) Neural Network**;under a hierarchical spatial and cross-site validation protocol designed to eliminate spatial autocorrelation leakage.
+In this study, we investigate whether supervised machine-learning models trained on field and airborne observations from the **National Ecological Observatory Network (NEON)** can accurately classify forest canopy tree genera across multiple ecologically distinct sites in the Appalachian region: **Oak Ridge National Laboratory (ORNL)** in Tennessee, **Great Smoky Mountains National Park (GRSM)** encapsulating Tennessee and North Carolina, and **Mountain Lake Biological Station (MLBS)** in Virginia. Specifically, we design a multimodal classification framework that fuses $\ell_2$-normalized hyperspectral Principal Components with standardized LiDAR Canopy Height Model elevations, and we rigorously evaluate three distinct model families;**Random Forest**, **Radial Basis Function Support Vector Machine (RBF SVM)**, and a **Multi-Layer Perceptron (MLP) Neural Network**;using spatial and cross-site validation protocol designed to eliminate spatial correlation leakage.
 
 ---
 
@@ -30,13 +30,13 @@ In this study, we investigate whether supervised machine-learning models trained
 
 ### 2.1 NEON Data Systems
 
-To link ground-truth taxonomic observations with co-registered airborne remote sensing measurements across multiple sites, we integrated three standardized, open-access NEON data products:
+To link ground-truth taxonomic observations with airborne remote sensing measurements across multiple sites, we integrated three standardized, open-access NEON data products:
 
 1. **Terrestrial Observation System (TOS) Vegetation Structure (`DP1.10098.001`, RELEASE-2024):** Field-based woody vegetation surveys organized into two relational tables: `vst_mappingandtagging` (recording individual tree identifiers `individualID`, plot identifiers `plotID`, scientific taxonomy `scientificName`, reference point identifiers `pointID`, radial distance `stemDistance`, and compass azimuth `stemAzimuth`) and `vst_apparentindividual` (recording survey dates, plant vitality `plantStatus`, growth form, stem diameter, and field-measured stem height `height`).
 
-2. **Airborne Observation Platform (AOP) Imaging Spectroscopy (`DP3.30006.001`, 2018 Flight Campaign):** Orthorectified surface directional reflectance mosaics delivered as $1000\text{ m} \times 1000\text{ m}$ UTM HDF5 tiles at $1.0\text{ m}$ spatial resolution. Each pixel contains 426 contiguous spectral bands spanning $\sim 380\text{ nm}$ to $2510\text{ nm}$ at approximately $5\text{ nm}$ spectral sampling intervals, accompanied by wavelength metadata, bad-band atmospheric window definitions, scale factors (`10,000.0`), and no-data flags (`-9999.0`).
+2. **Airborne Observation Platform (AOP) Imaging Spectroscopy (`DP3.30006.001`, 2018 Flight Campaign):** Surface directional reflectance mosaics delivered as $1000\text{ m} \times 1000\text{ m}$ UTM HDF5 tiles at $1.0\text{ m}$ spatial resolution. Each pixel contains 426 contiguous spectral bands spanning $\sim 380\text{ nm}$ to $2510\text{ nm}$ at approximately $5\text{ nm}$ spectral sampling intervals, accompanied by wavelength metadata, bad-band atmospheric window definitions, scale factors (`10,000.0`), and no-data flags (`-9999.0`).
 
-3. **AOP LiDAR Canopy Height Model (`DP3.30015.001`, 2018 Flight Campaign):** Discrete-return airborne LiDAR derived raster GeoTIFF tiles aligned on the exact same $1000\text{ m} \times 1000\text{ m}$ UTM grid at $1.0\text{ m}$ spatial resolution, representing the vertical height (in meters) of the upper vegetation canopy surface above the bare-earth digital terrain model.
+3. **AOP LiDAR Canopy Height Model (`DP3.30015.001`, 2018 Flight Campaign):** Discrete-return airborne LiDAR derived GeoTIFF tiles aligned on the exact same $1000\text{ m} \times 1000\text{ m}$ UTM grid at $1.0\text{ m}$ spatial resolution, representing the vertical height (in meters) of the upper vegetation canopy surface above the bare-earth digital terrain model.
 
 
 ### 2.2 Pipeline Architecture & Spatial Geolocation
@@ -45,7 +45,7 @@ To ensure full reproducibility and scalability across combinations of NEON terre
 
 In Stage 1 (`download.py`), the pipeline loads NEON's master spatial shapefile of TOS plot centroids, filters records to the target NEON site, floors easting and northing coordinates to $1000\text{ m}$ tile origins, and queries the `neonutilities` (`by_tile_aop`) API to download matching 2018 reflectance and CHM tiles.
 
-In Stage 2 (`NEON_TOS_Vegetation_Structure_data_wrangler.py`), raw TOS survey tables are converted into clean, geolocated canopy stem records. Because NEON field crews map individual trees via polar coordinates relative to surveyed plot monuments (`namedLocation` + `pointID`), the script queries the NEON Locations REST API to obtain exact UTM Easting, UTM Northing, and coordinate uncertainty values for every reference point. Polar offsets (`stemDistance` $d$ in meters and `stemAzimuth` $\theta$ in degrees clockwise from true north) are then transformed into exact stem UTM coordinates:
+In Stage 2 (`NEON_TOS_Vegetation_Structure_data_wrangler.py`), raw TOS survey tables are converted into clean, canopy stem records. Because NEON field crews map individual trees via polar coordinates relative to surveyed plot monuments (`namedLocation` + `pointID`), the script queries the NEON Locations REST API to obtain exact UTM Easting, UTM Northing, and coordinate uncertainty values for every reference point. Polar offsets (`stemDistance` $d$ in meters and `stemAzimuth` $\theta$ in degrees clockwise from true north) are then transformed into exact stem UTM coordinates:
 
 $$
 \text{adjEasting} = \text{Easting}_{\text{ref}} + d \sin\left(\frac{\pi \theta}{180}\right)
@@ -55,21 +55,21 @@ $$
 \text{adjNorthing} = \text{Northing}_{\text{ref}} + d \cos\left(\frac{\pi \theta}{180}\right)
 $$
 
-Because multi-stemmed trees and multi-year re-surveys appear as multiple rows per `individualID` in `vst_apparentindividual`, we grouped observations by their individual ID, retained the most recent survey event, filtered strictly to living stems, and selected the tallest living stem to represent each tree's upper crown height.
+Because multi-stemmed trees and multi-year re-surveys appear as multiple rows per `individualID` in `vst_apparentindividual`, we grouped observations by their individual ID, retained the most recent survey event, filtered strictly to living stems, and selected the tallest living stem to represent each tree's upper canopy height.
 
 ### 2.3 Taxonomic Granularity Adaptation (Species to Genus)
 
-In our initial project proposal, we planned to classify individual trees at the **species** level. However, pooling geolocated canopy trees across ORNL, GRSM, and MLBS revealed 35 distinct species exhibiting extreme long-tail abundance imbalance: while *Quercus rubra* ($n = 167$), *Acer rubrum* ($n = 161$), and *Quercus alba* ($n = 160$) were well represented, over half of the species had fewer than 10 canopy observations across all three sites combined, making spatially grouped cross-validation impossible for rare species.
+In our initial project proposal, we planned to classify individual trees at the **species** level. However, pooling canopy trees across ORNL, GRSM, and MLBS revealed 35 distinct species exhibiting extreme long-tail abundance imbalance: while *Quercus rubra* ($n = 167$), *Acer rubrum* ($n = 161$), and *Quercus alba* ($n = 160$) were well represented, over half of the species had fewer than 10 canopy observations across all three sites combined, making spatially grouped cross-validation impossible for rare species.
 
-To balance this, we aggregated taxonomic labels from species to **genus**. Grouping at the genus level consolidates the 35 species into **22 genera** (19 of which meet our minimum pooled sample threshold of $n \ge 5$), capturing major physiological and structural differences (e.g., needleleaf *Pinus* and *Picea* vs. ring-porous broadleaf *Quercus*) while providing sufficient sample support across field plots.
+To balance this, we aggregated taxonomic labels from species to **genus**. Grouping at the genus level consolidates the 35 species into **22 genera** (19 of which meet our minimum pooled sample threshold of $n \ge 5$), capturing major physiological and structural differences while providing sufficient samples across field plots.
 
 ---
 
-## 3. Quality Control & Exploratory Data Analysis (EDA)
+## 3. Exploratory Data Analysis (EDA)
 
 ### 3.1 Canopy Visibility Filtering via LiDAR CHM
 
-A fundamental physical constraint of passive airborne imaging spectroscopy is that solar radiation interacts primarily with the sunlit upper layer of the forest canopy. Sub-canopy and understory trees growing beneath dominant overstory crowns are shadowed or completely occluded from the airborne spectrometer. Including occluded understory stems in a supervised training set would pair ground-level species labels with the spectral reflectance of whichever overstory tree crown happens to sit overhead, impacting decision boundaries.
+A fundamental physical constraint of passive airborne imaging spectroscopy is that solar radiation interacts primarily with the sunlit upper layer of the forest canopy. Sub-canopy and understory trees growing beneath dominant overstory canopies are shadowed or completely occluded from the airborne spectrometer. Including occluded understory stems in a supervised training set would pair ground-level species labels with the spectral reflectance of whichever overstory tree canopy happens to sit overhead, impacting decision boundaries.
 
 To isolate overstory canopy trees observable by the AOP sensor, `eda_analysis.py` and `multi_site_classification.py` co-register every geolocated stem against its corresponding $1.0\text{ m}$ LiDAR CHM raster. Stems are retained only if a valid, finite CHM pixel exists at their UTM coordinate and their field-measured stem height falls within a $5.0\text{ m}$ vertical tolerance of the local LiDAR canopy top:
 
@@ -77,7 +77,7 @@ $$
 \text{Height}_{\text{field}} \ge \text{CHM}_{\text{LiDAR}} - 5.0\text{ m}
 $$
 
-This $5.0\text{ m}$ buffer accounts for minor vertical growth differences, crown-apex offset relative to stem base coordinates, and LiDAR terrain/canopy model measurement uncertainty while decisively removing suppressed understory stems.
+This $5.0\text{ m}$ buffer accounts for minor vertical growth differences, canopy-apex offset relative to stem base coordinates, and LiDAR terrain/canopy model measurement uncertainty while decisively removing suppressed understory stems.
 
 >![](data/eda_figures_ORNL_GRSM_MLBS/fig1_height_vs_chm.png)
 Figure 1. Joint scatter plot of field-measured stem height against co-located $1.0\text{ m}$ LiDAR Canopy Height Model elevation across ORNL, GRSM, and MLBS. Retained canopy stems (green, satisfying $\text{Height}_{\text{field}} \ge \text{CHM}_{\text{LiDAR}} - 5.0\text{ m}$) cluster tightly along the 1:1 line, whereas overpredicted canopy stems falling short of the parity line (orange, falling more than $5.0\text{ m}$ below the upper canopy surface) are systematically excluded.
@@ -103,7 +103,7 @@ Figure 2. Taxonomic frequency distributions across the pooled multi-site canopy 
 
 Raw NEON imaging spectroscopy cubes contain 426 spectral bands, but strong atmospheric water vapor absorption around $1400\text{ nm}$ and $1900\text{ nm}$ completely attenuates solar irradiance, producing erratic noise spikes. Using each HDF5 tile's embedded metadata (`Band_Window_1_Nanometers` $\approx 1340\text{--}1445\text{ nm}$ and `Band_Window_2_Nanometers` $\approx 1790\text{--}1955\text{ nm}$), we masked both water absorption windows, discarded the final 10 noisy SWIR detector bands ($> 2460\text{ nm}$), and intersected valid band masks across all flight tiles, retaining **362 clean, contiguous spectral bands**.
 
-In multi-site airborne campaigns, raw surface reflectance amplitude varies substantially due to differences in solar zenith angle, atmospheric haze, terrain slope/aspect, and within-crown self-shading. Two trees of the same genus; one that's sunlit at ORNL and another partially shaded at MLBS can exhibit nearly identical spectral curve shapes scaled by different brightness factors. To achieve illumination invariance across sites and flight lines, each tree's 362-band reflectance spectrum $\mathbf{x}_i \in \mathbb{R}^{362}$ was projected onto the unit hypersphere via per-sample $\ell_2$ normalization:
+In multi-site airborne campaigns, raw surface reflectance amplitude varies substantially due to differences in solar zenith angle, atmospheric haze, terrain slope/aspect, and within-canopy self-shading. Two trees of the same genus; one that's sunlit at ORNL and another partially shaded at MLBS can exhibit nearly identical spectral curve shapes scaled by different brightness factors. To achieve illumination invariance across sites and flight lines, each tree's 362-band reflectance spectrum $\mathbf{x}_i \in \mathbb{R}^{362}$ was projected onto the unit hypersphere via per-sample $\ell_2$ normalization:
 
 $$
 \tilde{\mathbf{x}}_i = \frac{\mathbf{x}_i}{\Vert{}\mathbf{x}_i\Vert{}_2} = \frac{\mathbf{x}_i}{\sqrt{\sum_{b=1}^{362} x_{i,b}^2}}
@@ -152,7 +152,7 @@ We evaluated three supervised classification algorithms representing complementa
 
 2. **Radial Basis Function Support Vector Machine (RBF SVM):** Configured with regularization penalty $C = 10$, kernel bandwidth $\gamma = 0.1$, inverse-frequency class weights (`class_weight="balanced"`), and Platt sigmoid probability calibration (`probability=True`) to enable multiclass ROC AUC evaluation.
 
-3. **Multi-Layer Perceptron (MLP) Neural Network:** A feedforward neural network (`MLPClassifier`) with two hidden layers containing 32 and 16 neurons (`hidden_layer_sizes=(32, 16)`), Rectified Linear Unit (ReLU) activations $f(u) = \max(0, u)$, Adam stochastic gradient optimization, and `max_iter=1000`. *(Note: While our initial proposal suggested a 2-D Convolutional Neural Network, 2-D convolutions require gridded spatial image patches around segmented crowns; because our pipeline extracts point-sampled spectra at geolocated stem coordinates, a tabular 2-layer MLP provides the appropriate neural architecture for 6-dimensional multimodal feature vectors.)*
+3. **Multi-Layer Perceptron (MLP) Neural Network:** A feedforward neural network (`MLPClassifier`) with two hidden layers containing 32 and 16 neurons (`hidden_layer_sizes=(32, 16)`), Rectified Linear Unit (ReLU) activations $f(u) = \max(0, u)$, Adam stochastic gradient optimization, and `max_iter=1000`. *(Note: While our initial proposal suggested a 2-D Convolutional Neural Network, 2-D convolutions require gridded spatial image patches around segmented canopies; because our pipeline extracts point-sampled spectra at geolocated stem coordinates, a tabular 2-layer MLP provides the appropriate neural architecture for 6-dimensional multimodal feature vectors.)*
 
 ### 4.3 Three-Tier Spatial & Cross-Site Validation Design
 
@@ -204,11 +204,11 @@ Validation Regime & Classifier & Overall Acc. & Macro F1 & Weighted F1 & OvO AUC
 
 Comparing Tier 1 (held-out spatial plots) and Tier 2 (5-fold `GroupKFold` by `plotID`) reveals a consistent, informative divergence between overall classification accuracy and threshold-independent probability ranking:
 
-1. **MLP Neural Network Leads in Overall & Weighted Accuracy:** Without inverse-frequency class weights distorting prior class probabilities, the 2-layer MLP achieves **48.66%** mean accuracy across the 5 spatial CV folds and **62.77%** accuracy (**0.6335** weighted F1) on the 13 held-out plots. By learning smooth nonlinear boundaries across the 5 spectral PCs and standardized CHM elevation, the MLP capitalizes on high-abundance overstory genera while maintaining high precision on structurally distinct taxa.
+1. **MLP Neural Network Leads in Overall & Weighted Accuracy:** Without inverse-frequency class weights distorting prior class probabilities, the 2-layer MLP achieves **49%** mean accuracy across the 5 spatial CV folds and **63%** accuracy (**0.63** weighted F1) on the 13 held-out plots. By learning smooth nonlinear boundaries across the 5 spectral PCs and standardized CHM elevation, the MLP capitalizes on high-abundance overstory genera while maintaining high precision on structurally distinct taxa.
 
-2. **Random Forest Leads in Threshold-Independent Discrimination (ROC AUC):** Despite lower overall hard-threshold accuracy (**40.66%** in `GroupKFold`, **46.81%** on held-out plots), Random Forest achieves the highest **Macro OvO ROC AUC** in every single evaluation regime (**0.7722** in `GroupKFold`, **0.8793** on held-out plots, and **0.7082** in `LOSO`). This indicates that Random Forest's ensemble probability estimates rank true genera ahead of competing genera more reliably across the entire taxonomic spectrum, even when `class_weight="balanced"` shifts decision boundaries away from majority *Quercus* trees.
+2. **Random Forest Leads in Threshold-Independent Discrimination:** Despite lower overall accuracy (**41%** in `GroupKFold`, **47%** on held-out plots), Random Forest achieves the highest **Macro OvO ROC AUC** in every single evaluation regime (**0.77** in `GroupKFold`, **0.88** on held-out plots, and **0.71** in `LOSO`). This indicates that Random Forest's ensemble probability estimates rank true genera ahead of competing genera more reliably across the entire taxonomic spectrum, even when `class_weight="balanced"` shifts decision boundaries away from majority *Quercus* trees.
 
-3. **RBF SVM Underperforms in High-Dimensional Imbalanced Space:** With fixed hyperparameters ($C=10, \gamma=0.1$) and balanced class weights across 19 classes in a 6-D multimodal space, the RBF SVM struggles to calibrate decision boundaries for mid-frequency genera, yielding **42.79%** CV accuracy and **39.89%** held-out plot accuracy.
+3. **RBF SVM Underperforms in High-Dimensional Imbalanced Space:** With fixed hyperparameters ($C=10, \gamma=0.1$) and balanced class weights across 19 classes in a 6-D multimodal space, the RBF SVM struggles to calibrate decision boundaries for mid-frequency genera, yielding **43%** CV accuracy and **40%** held-out plot accuracy.
 
 ### 5.3 Per-Genus Classification Breakdown & Ecological Interpretation
 
@@ -241,31 +241,47 @@ To understand which forest genera drive model performance and where taxonomic co
 
 Examination of Table 2 highlights four clear biophysical and statistical mechanisms:
 
-* **Multimodal Synergy on *Elaeagnus* and *Pinus*:** Invasive autumn olive (*Elaeagnus umbellata*, $n = 34$) achieves the highest classification performance in the study (**0.8750 F1** and $100\%$ recall on Random Forest; **0.8387 F1** on MLP; **0.9963** OvO ROC AUC). Ecologically, *Elaeagnus* forms dense, low-stature thickets ($\text{CHM} < 3\text{ m}$, Figure 4) with silvery-scaled foliage that reflects strongly in visible wavelengths—allowing the fused CHM + spectral PC representation to isolate it almost perfectly. Similarly, needleleaf *Pinus* ($n = 19$) achieves **0.6111 F1** (MLP) and **0.9222** OvO ROC AUC (RF) due to its distinct NIR absorption profile (Figure 3).
+* ***Elaeagnus* and *Pinus*:** *Elaeagnus umbellata*, ($n = 34$) achieves the highest classification performance in the study (**0.8750 F1** and $100\%$ recall on Random Forest; **0.84 F1** on MLP; **0.99** OvO ROC AUC). Ecologically, *Elaeagnus* forms dense, low brush ($\text{CHM} < 3\text{ m}$, Figure 4) with silvery-scaled foliage that reflects strongly in visible wavelengths, allowing the fused CHM + spectral PC representation to isolate it almost perfectly. Similarly, *Pinus* ($n = 19$) achieves **0.61 F1** (MLP) and **0.92** OvO ROC AUC (RF) due to its distinct NIR absorption profile (Figure 3).
 
-* **Emergent Stature Aids *Liriodendron*:** Tulip poplar (*Liriodendron tulipifera*, $n = 18$) reaches **0.6207 F1** ($81.82\%$ precision on MLP; **0.9173** RF OvO AUC), driven by its status as the tallest emergent hardwood in Appalachian cove forests (median $\text{CHM} \approx 29\text{ m}$, Figure 4).
+* ***Liriodendron*:** *Liriodendron tulipifera*, ($n = 18$) reaches **0.62 F1** ($81.82\%$ precision on MLP; **0.92** RF OvO AUC), driven by its status as the tallest emergent tree in Appalachian cove forests (median $\text{CHM} \approx 29\text{ m}$, Figure 4).
 
-* **Precision–Recall Trade-Off on *Quercus* vs. Minority Hardwoods:** On *Quercus* ($n = 73$), the unweighted MLP achieves **0.7564 F1** ($80.82\%$ recall), whereas `class_weight="balanced"` causes Random Forest to become highly conservative on *Quercus* ($90.91\%$ precision, $41.10\%$ recall) in exchange for successfully recovering minority mid-canopy hardwoods (*Oxydendrum* F1 = $0.1538$, *Nyssa* F1 = $0.1429$) that receive $0.0000$ F1 under the unweighted MLP.
+* **Precision–Recall Trade-Off on *Quercus* vs. Minority Trees:** On *Quercus* ($n = 73$), the unweighted MLP achieves **0.76 F1** ($81\%$ recall), whereas `class_weight="balanced"` causes Random Forest to become highly conservative on *Quercus* ($91\%$ precision, $41\%$ recall) in exchange for successfully recovering minority mid-canopy hardwoods (*Oxydendrum* F1 = $0.15$, *Nyssa* F1 = $0.14$) that receive $0.00$ F1 under the unweighted MLP.
 
-* **Broadleaf Spectral Overlap & Ultra-Rare Taxa:** *Acer* ($n = 15$) exhibits low F1 ($0.1739$ MLP, $0.1579$ RF) despite respectable OvO ROC AUC ($0.7779$), reflecting substantial foliar spectral and canopy-height overlap with co-occurring *Quercus* stems (Figures 3 and 4). Furthermore, the 8 ultra-rare genera with $\le 3$ stems in the held-out plots (*Amelanchier*, *Betula*, *Carya*, *Diospyros*, *Fagus*, *Juniperus*, *Liquidambar*, *Magnolia*) receive $0.0000$ thresholded F1 across all classifiers, pulling overall Macro F1 down to $\sim 0.21$ even when Random Forest ranks their probabilities accurately (e.g., *Fagus* OvO AUC = $0.9793$, *Diospyros* = $0.9675$, *Amelanchier* = $0.9465$).
+* **Broadleaf Spectral Overlap & Ultra-Rare Taxa:** *Acer* ($n = 15$) exhibits low F1 ($0.17$ MLP, $0.16$ RF) despite respectable OvO ROC AUC ($0.78$), reflecting spectral and canopy-height overlap with co-occurring *Quercus* trees (Figures 3 and 4). Furthermore, the 8 ultra-rare genera with $\le 3$ stems in the held-out plots (*Amelanchier*, *Betula*, *Carya*, *Diospyros*, *Fagus*, *Juniperus*, *Liquidambar*, *Magnolia*) receive $0.00$ thresholded F1 across all classifiers, pulling overall Macro F1 down to $\sim 0.21$ even when Random Forest ranks their probabilities accurately (e.g., *Fagus* OvO AUC = $0.98$, *Diospyros* = $0.97$, *Amelanchier* = $0.95$).
 
 ### 5.4 Cross-Site Transferability Stress Test (`Leave-One-Site-Out`)
 
-Evaluating Tier 3 (`LOSO`)—where classifiers trained on two sites predict zero-shot on an entirely unseen third site—exposes the limits of geographic transferability (Table 3).
+Evaluating Tier 3 (`LOSO`), leave-one-site-out, exposes the limits of geographic transferability as shown in Table 3 below.
 
-**Table 3: Site-by-Site Leave-One-Site-Out (`LOSO`) Transferability Breakdown**
 
-| Held-Out Site ($n$) | Dominant Site Genera | Random Forest Acc / Macro F1 / AUC | RBF SVM Acc / Macro F1 / AUC | Neural Network Acc / Macro F1 / AUC | 
-| ----- | ----- | :---: | :---: | :---: | 
-| **ORNL** ($n = 479$) | *Quercus* (117), *Liriodendron* (75), *Pinus* (74), *Acer* (48), *Elaeagnus* (42) | **29.23%** / **0.0970** / **0.7087** | 23.80% / 0.0439 / 0.5625 | 25.05% / 0.0715 / 0.6743 | 
-| **GRSM** ($n = 75$) | *Picea* (26), *Acer* (15), *Abies* (9), *Betula* (8), *Quercus* (7) | **24.00%** / 0.0771 / **0.7077** | 9.33% / 0.0462 / 0.5608 | 13.33% / **0.0789** / 0.6776 | 
-| **MLBS** ($n = 571$) | *Quercus* (327), *Acer* (106), *Amelanchier* (27), *Pinus* (22), *Fagus* (19) | 5.78% / **0.0345** / **0.7081** | **57.27%** / 0.0390 / 0.6159 | 4.73% / 0.0277 / 0.6269 | 
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Site-by-Site Leave-One-Site-Out (\texttt{LOSO}) Transferability Breakdown}
+\begin{tabular}{l p{3.8cm} ccc ccc ccc}
+\toprule
+ & & \multicolumn{3}{c}{\textbf{Random Forest}} & \multicolumn{3}{c}{\textbf{RBF SVM}} & \multicolumn{3}{c}{\textbf{Neural Network}} \\
+\cmidrule(lr){3-5} \cmidrule(lr){6-8} \cmidrule(lr){9-11}
+\textbf{Held-Out Site ($n$)} & \textbf{Dominant Site Genera} & Acc. & F1 & AUC & Acc. & F1 & AUC & Acc. & F1 & AUC \\
+\midrule
+\textbf{ORNL} ($n = 479$) & \textit{Quercus} (117), \textit{Liriodendron} (75), \textit{Pinus} (74), \textit{Acer} (48), \textit{Elaeagnus} (42) & \textbf{29.23\%} & \textbf{0.0970} & \textbf{0.7087} & 23.80\% & 0.0439 & 0.5625 & 25.05\% & 0.0715 & 0.6743 \\
+\addlinespace
+\textbf{GRSM} ($n = 75$) & \textit{Picea} (26), \textit{Acer} (15), \textit{Abies} (9), \textit{Betula} (8), \textit{Quercus} (7) & \textbf{24.00\%} & 0.0771 & \textbf{0.7077} & 9.33\% & 0.0462 & 0.5608 & 13.33\% & \textbf{0.0789} & 0.6776 \\
+\addlinespace
+\textbf{MLBS} ($n = 571$) & \textit{Quercus} (327), \textit{Acer} (106), \textit{Amelanchier} (27), \textit{Pinus} (22), \textit{Fagus} (19) & 5.78\% & \textbf{0.0345} & \textbf{0.7081} & \textbf{57.27\%} & 0.0390 & 0.6159 & 4.73\% & 0.0277 & 0.6269 \\
+\bottomrule
+\addlinespace[2pt]
+\multicolumn{11}{p{0.96\linewidth}}{\scriptsize\textit{Note.} Acc. = Overall Accuracy; F1 = Macro F1-score; AUC = Macro One-vs.-One (OvO) ROC AUC. Bold indicates the highest score per metric across models within each held-out site.}
+\end{tabular}
+\end{table}
 
 Three structural causes explain why zero-shot `LOSO` accuracy drops to $14.36\%\text{--}30.13\%$:
 
-1. **Out-of-Support Site Endemics:** High-elevation spruce-fir conifers at `GRSM` (*Picea rubens*, $n = 26$; *Abies fraseri*, $n = 9$) and invasive *Elaeagnus* at `ORNL` ($n = 42$) do not occur in the training sets when those sites are withheld, making zero-shot recall mathematically impossible for site-exclusive genera.
+1. **Out-of-Support Site Endemics:** High-elevation  conifers at `GRSM` (*Picea rubens*, $n = 26$; *Abies fraseri*, $n = 9$) and *Elaeagnus* at `ORNL` ($n = 42$) do not occur in the training sets when those sites are withheld, making recall mathematically impossible for site-exclusive genera.
 
-2. **Cross-Site Canopy Height Shifts:** Site elevation, soil depth, and stand age alter genus-level height distributions across sites. For example, *Quercus* trees at `MLBS` ($n = 327$) have substantially shorter mean canopy heights than emergent *Quercus* trees at `ORNL`, causing models trained on `ORNL` + `GRSM` to misclassify shorter `MLBS` *Quercus* crowns into mid-canopy genera (dropping RF and MLP accuracy on `MLBS` to $5.78\%$ and $4.73\%$, whereas RBF SVM defaults heavily to *Quercus* and hits $57.27\%$ accuracy with $0.0390$ Macro F1).
+2. **Cross-Site Canopy Height Shifts:** Site elevation, soil depth, and age alter genus-level height distributions across sites. For example, *Quercus* trees at `MLBS` ($n = 327$) have substantially shorter mean canopy heights than emergent *Quercus* trees at `ORNL`, causing models trained on `ORNL` + `GRSM` to misclassify shorter `MLBS` *Quercus* canopies into mid-canopy genera (dropping RF and MLP accuracy on `MLBS` to $5.8\%$ and $4.7\%$, whereas RBF SVM defaults heavily to *Quercus* and hits $57\%$ accuracy with $0.04$ Macro F1).
 
 3. **Phenological and Atmospheric Flight-Line Differences:** Even after $\ell_2$ brightness normalization, 2018 AOP flights across Tennessee, North Carolina, and Virginia occurred on different summer dates under varying leaf-maturity and solar-illumination conditions.
 
@@ -275,27 +291,27 @@ Three structural causes explain why zero-shot `LOSO` accuracy drops to $14.36\%\
 
 ### 6.1 Practical Ecological Applications & Operational Deployment
 
-Our experimental results provide concrete, actionable guidance for how remote sensing pipelines like ours should be deployed in operational forestry and conservation management:
+Our experimental results provide concrete, actionable guidance for how remote sensing pipelines like ours can be deployed in operational forestry and conservation management:
 
-* **Wall-to-Wall Landscape Mapping Within Calibrated Regions:** When local training plots from the target forest region are included in the training pool (as modeled by `GroupKFold` by `plotID` and our 13 held-out spatial plots), fusing hyperspectral principal components with LiDAR canopy height reliably identifies dominant canopy genera (*Quercus*, *Pinus*, *Liriodendron*) and invasive understory/edge shrubs (*Elaeagnus*) across unmeasured airborne tiles. Forest managers can apply trained models across full $1\text{ km} \times 1\text{ km}$ AOP tiles to generate continuous genus distribution maps, quantify canopy dominance, and monitor invasive *Elaeagnus* encroachment without exhaustive ground cruising.
+* **Scaling Local Calibration Across AOP Tiles:** When local training plots from the target forest region are included in the training pool (as modeled by `GroupKFold` by `plotID` and our 13 held-out spatial plots), fusing hyperspectral principal components with LiDAR canopy height reliably identifies dominant canopy genera (*Quercus*, *Pinus*, *Liriodendron*) and invasive understory/edge shrubs (*Elaeagnus*) across unmeasured airborne tiles. Forest managers can apply trained models across full $1\text{ km} \times 1\text{ km}$ AOP tiles to generate continuous genus distribution maps, quantify canopy dominance, and monitor invasive species without exhaustive ground cruising.
 
-* **Confidence-Guided Field Crew Allocation:** Because Random Forest achieves a Macro OvO ROC AUC of **0.8793** on unseen spatial plots, its predicted class probabilities provide a reliable uncertainty surface. Ecological monitoring teams can prioritize limited field budgets toward stands exhibiting high predictive entropy (mixed-species transition zones or rare taxa) while relying on remote sensing classifications in high-confidence *Quercus*, *Pinus*, or *Elaeagnus* stands.
+* **Field Crew Allocation:** Because Random Forest achieves a Macro OvO ROC AUC of **0.88** on unseen spatial plots, its predicted class probabilities provide a reliable uncertainty surface. Ecological monitoring teams can prioritize limited field budgets toward stands exhibiting high predictive entropy while relying on remote sensing classifications in high-confidence *Quercus*, *Pinus*, or *Elaeagnus* stands.
 
-* **Requirement for Local Plot Calibration Across Ecoregions:** Our `LOSO` results demonstrate that pooling multiple NEON sites does not eliminate geographic domain shift. Practitioners should **not** deploy a classifier trained exclusively on one set of NEON sites zero-shot onto a new ecoregion; instead, transferring the pipeline to a new site requires collecting a modest baseline of locally geolocated field plots (`DP1.10098.001`) so site-specific canopy height distributions and endemic genera are represented during training.
+* **Requirement for Local Plot Calibration:** Our `LOSO` results demonstrate that pooling multiple NEON sites does not eliminate geographic domain shift. Practitioners should **not** deploy a classifier trained exclusively on one set of NEON sites onto a new ecoregion; instead, transferring the pipeline to a new site requires collecting a baseline of local field plots so site-specific canopy height distributions and  genera are represented during training.
 
-### 6.2 Methodological Limitations & Future Work
+### 6.2 Limitations & Future Work
 
-1. **Temporal Offset Between TOS Field Releases and 2018 AOP Flights:** Our data wrangler (`NEON_TOS_Vegetation_Structure_data_wrangler.py`) pulls from `RELEASE-2024` and retains the most recent living stem survey per `individualID`, whereas the AOP reflectance and CHM tiles were acquired during the **2018** flight campaign. Trees measured between 2019 and 2023 may have grown taller than their 2018 LiDAR CHM elevation or experienced canopy mortality/storm damage after 2018. Future iterations should filter `vst_apparentindividual` to select survey dates closest to the 2018 AOP acquisition window.
+1. **Temporal Offset Between TOS Field Releases and 2018 AOP Flights:** Our data wrangler pulls survey results from TOS `RELEASE-2024` and retains the most recent living stem survey per `individualID`, whereas the AOP reflectance and CHM tiles were acquired during the **2018** flight campaign. Trees measured between 2019 and 2023 may have grown taller than their 2018 LiDAR CHM elevation or experienced climate related damage after 2018. Future iterations should filter `vst_apparentindividual` to select survey dates closest to the 2018 AOP acquisition window.
 
-2. **Single-Pixel Stem Extraction vs. LiDAR Crown Segmentation:** Currently, spectral vectors are extracted from the single $1.0\text{ m}$ pixel nearest to each tree's adjusted UTM stem coordinate (`np.argmin`). Because stem coordinates carry GPS and polar-offset uncertainty ($\pm 0.6\text{ m}$ plus monument uncertainty) and tree boles are frequently offset from sunlit crown centroids, single-pixel sampling introduces crown-edge mixing. Implementing Individual Tree Detection (ITD) / marker-controlled watershed crown segmentation on the LiDAR CHM—as proposed in our initial workflow—would enable multi-pixel crown averaging and spatial texture features (allowing 2-D CNN architectures to be evaluated alongside tabular models).
+2. **Single-Pixel Stem Extraction vs. LiDAR canopy Segmentation:** Currently, spectral vectors are extracted from the single $1.0\text{ m}$ pixel nearest to each tree's adjusted UTM stem coordinate (`np.argmin`). Because stem coordinates carry uncertainty and tree trunks are frequently offset from sunlit centroids, single-pixel sampling introduces edge mixing. Segmenting individual trees on the LiDAR CHM via marker-controlled watershed (as originally proposed) would unlock multi-pixel canopy averaging and spatial texture features, letting us test 2-D CNNs alongside tabular models.
 
-3. **Hierarchical Classification for Long-Tail Taxa:** Flat 19-class classification struggles to assign hard decision thresholds to ultra-rare genera ($n < 15$). A two-stage hierarchical classifier—first separating functional plant groups (needleleaf conifer vs. broadleaf canopy tree vs. low-stature shrub) using CHM + broad spectral indices, and subsequently classifying genera within each functional group—would reduce cross-guild confusion and improve minority recall.
+3. **Hierarchical Classification for Long-Tail Taxa:** Flat 19-class classification struggles to assign hard decision thresholds to ultra-rare genera ($n < 15$). A two-stage hierarchical classifier; first separating functional plant groups, using CHM + broad spectral indices, and finally classifying genera within each functional group would reduce confusion and improve minority recall.
 
 ---
 
 ## 7. Conclusion
 
-In this study, we designed, implemented, and rigorously evaluated an end-to-end multimodal machine-learning pipeline integrating NEON TOS field vegetation surveys, AOP imaging spectroscopy, and LiDAR Canopy Height Models across ORNL, GRSM, and MLBS. By combining $\ell_2$ spectral brightness normalization, training-isolated Principal Component Analysis, and standardized LiDAR canopy height under a three-tier spatial validation framework (`GroupKFold` by `plotID`, held-out spatial plots, and Leave-One-Site-Out cross-site testing), we demonstrated that spectral-structural fusion achieves strong within-region canopy discrimination (**62.77%** held-out accuracy and **0.6335** weighted F1 for MLP; **0.8793** Macro OvO ROC AUC for Random Forest) while empirically quantifying the necessity of spatial plot grouping and local plot calibration when scaling automated ecological monitoring across landscapes.
+In this study, we designed, implemented, and rigorously evaluated an end-to-end multimodal machine-learning pipeline integrating NEON TOS field vegetation surveys, AOP imaging spectroscopy, and LiDAR Canopy Height Models across ORNL, GRSM, and MLBS. By combining $\ell_2$ spectral brightness normalization, Principal Component Analysis, and standardized LiDAR canopy height under a three-tier spatial validation framework (`GroupKFold` by `plotID`, held-out spatial plots, and Leave-One-Site-Out cross-site testing), we demonstrated that spectral-structural fusion achieves strong within-region canopy discrimination (**62.8%** held-out accuracy and **0.63** weighted F1 for MLP; **0.88** Macro OvO ROC AUC for Random Forest) while empirically quantifying the necessity of spatial plot grouping and local plot calibration when scaling automated monitoring across landscapes.
 
 ---
 
