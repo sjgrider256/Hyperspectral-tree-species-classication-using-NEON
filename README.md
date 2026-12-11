@@ -1,4 +1,4 @@
-# ISYE-6740-Term-Project-209
+
 ### Individual tree species classification using hyperspectral NEON data
 Neon AOP & TOS Data Prep Guide: https://www.neonscience.org/resources/learning-hub/tutorials/refl-classification-pyxarray
 
