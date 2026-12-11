@@ -1,16 +1,16 @@
 # Mapping Forest Canopy Genus Distribution Using Multimodal Hyperspectral Classification, LiDAR Structure, and PCA
 
-**Team Members:** Stephen Grider, Kyra Sanchez, Ezenna Chukwujioke
+**Team Members:** Stephen Grider and Ezenna Chukwujioke-Madu
 
 **Project Group:** Term Project 209
 
 ### Team Member Contributions
 
-* **Stephen Grider:** *\[Insert specific tasks: e.g., Automated multi-site AOP/TOS pipeline orchestration (`New_Run.py`, `new_download.py`), spatial data wrangling and polar-to-UTM geolocation (`NEON_TOS_Vegetation_Structure_data_wrangler.py`), multimodal feature fusion, and spatial/cross-site classifier evaluation (`multi_site_classification.py`)\]*
+* **Stephen Grider:** *Data acquisition and preprocessing pipeline setup*
 
-* **Kyra Sanchez:** *\[Insert specific tasks: e.g., Exploratory data analysis (`eda_analysis.py`), LiDAR canopy height filtering validation, spectral signature and structural niche visualizations, and ecological interpretation\]*
 
-* **Ezenna Chukwujioke:** *\[Insert specific tasks: e.g., Hyperspectral preprocessing and atmospheric band masking, dimensionality reduction via Principal Component Analysis (PCA), model hyperparameter configuration, and comparative statistical metrics analysis\]*
+
+* **Ezenna Chukwujioke-Madu:** *Exploratory Data Analysis and classifier design*
 
 ---
 
