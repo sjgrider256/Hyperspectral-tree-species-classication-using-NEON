@@ -3,7 +3,7 @@
 **Team Members:** Stephen Grider and Ezenna Chukwujioke-Madu
 
 
-### Team Member Contributions
+### Contributions
 
 * **Stephen Grider:** *Data acquisition and preprocessing pipeline setup*
 
