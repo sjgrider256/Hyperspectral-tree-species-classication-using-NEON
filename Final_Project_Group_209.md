@@ -2,12 +2,10 @@
 
 **Team Members:** Stephen Grider and Ezenna Chukwujioke-Madu
 
-**Project Group:** Term Project 209
 
 ### Team Member Contributions
 
 * **Stephen Grider:** *Data acquisition and preprocessing pipeline setup*
-
 
 
 * **Ezenna Chukwujioke-Madu:** *Exploratory Data Analysis and classifier design*
